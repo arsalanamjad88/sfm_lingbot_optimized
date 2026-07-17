@@ -1,0 +1,35 @@
+# ---- Large / generated / vendored — never commit --------------------------
+
+# Model weights (4.4 GB) — download separately
+weights/
+
+# Vendored upstream LingBot-Map (has its own git history; clone it yourself)
+lingbot-map/
+
+# Environments and toolchains
+lbenv/
+tools/
+*.venv/
+
+# COLMAP outputs and benchmark runs (reproducible)
+bench_pano/
+bench/
+
+# Input media and rendered frames (160 MB)
+realvid/
+
+# Generated point clouds, dense clouds, logs — but keep the tiny pose file
+out/*
+!out/forward_lingbot.npz
+
+# Heavy standalone viewers (one is 73 MB)
+*.html
+
+# Logs
+*.log
+
+# ---- Python noise ----------------------------------------------------------
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.DS_Store

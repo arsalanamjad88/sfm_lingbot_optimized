@@ -1,0 +1,10 @@
+# Derived image: our exact COLMAP 4.1 / pycolmap build + the Python deps that
+# panorama_sfm.py needs (cv2, PIL, scipy, tqdm). Nothing about COLMAP changes.
+FROM colmap-cuda:local
+RUN pip3 install --no-cache-dir \
+    opencv-python-headless \
+    pillow \
+    scipy \
+    tqdm
+# Run python by default so we can invoke panorama_sfm.py and our variant.
+ENTRYPOINT ["python3"]
