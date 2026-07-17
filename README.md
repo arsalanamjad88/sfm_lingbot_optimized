@@ -5,7 +5,7 @@ predicts those poses in one forward pass. This feeds LingBot's poses into COLMAP
 a starting point, so mapping only has to triangulate and polish instead of
 bootstrapping from scratch.
 
-**Result: mapping drops from 71s to 15s (4.7x) with better quality** — 209,235 points
+**Result: mapping time drops (4.7x) with better quality** — 209,235 points
 at 0.749 px vs the baseline's 182,971 at 0.900 px, on 120 panoramas / RTX 3070 (8 GB).
 
 ## The pipeline
@@ -38,7 +38,7 @@ below) and the same frames as forward-facing crops for LingBot to consume
 
 All commands run from the repo root.
 
-### 1. Predict poses (~22s, peak 5.4 GB VRAM)
+### 1. Predict poses 
 
 ```bash
 ./lbenv/bin/python scripts/run_lingbot.py \
@@ -50,7 +50,7 @@ All commands run from the repo root.
 Writes world-to-camera poses for all 120 frames. `out/forward_lingbot.npz` is already
 committed, so you can skip this and go straight to step 3.
 
-### 2. Baseline — stock COLMAP (~267s total, 71s mapping)
+### 2. Baseline — stock COLMAP 
 
 ```bash
 sg docker -c 'docker run --rm --gpus all -u $(id -u):$(id -g) \
@@ -62,7 +62,7 @@ sg docker -c 'docker run --rm --gpus all -u $(id -u):$(id -g) \
     --matcher sequential --ba_backend caspar'
 ```
 
-### 3. Hybrid — LingBot-seeded (~209s total, 15s mapping)
+### 3. Hybrid — LingBot-seeded 
 
 Identical, plus `--lingbot_npz`:
 
@@ -105,15 +105,6 @@ and neither is "wrong". Without aligning, the two clouds won't overlay at all.
 
 Both runs: same input, same `sequential` matcher, same CASPAR bundle-adjustment
 backend. The only variable is the mapping strategy.
-
-|                              | Baseline | LingBot hybrid |
-| ---------------------------- | -------- | -------------- |
-| Render + extract + match     | 196s     | 194s           |
-| **Mapping**                  | **71.2s**| **15.0s**      |
-| Total wall clock             | 267.4s   | 208.8s         |
-| Points                       | 182,971  | 209,235        |
-| Mean reprojection error      | 0.900 px | 0.749 px       |
-| Registered frames            | 120/120  | 120/120        |
 
 Mapping is 4.7x faster. End-to-end is only 1.28x, because once you use sequential
 matching, mapping is just 27% of total runtime — feature extraction and matching now
